@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>태양의 일주 운동 시뮬레이터</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #00020a;
+            user-select: none;
+            width: 100vw;
+            height: 100dvh; /* 모바일 브라우저 바 대응 */
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        #ui-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 100;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        /* 왼쪽 설명창 - 모바일 가독성 및 시야 확보를 위해 슬림화 */
+        .top-panel { display: flex; justify-content: flex-start; pointer-events: auto; }
+        .dashboard {
+            background: rgba(15, 23, 42, 0.8);
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 220px; 
+            color: #f8fafc;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .dashboard h2 { margin: 0 0 10px 0; font-size: 1rem; text-align: center; color: #fbbf24; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+        .data-section { margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+        .data-section:last-child { border-bottom: none; }
+        .data-row { display: flex; justify-content: space-between; margin-bottom: 2px; font-size: 0.8rem; }
+        .data-label { color: #94a3b8; font-weight: 400; }
+        .data-value { font-weight: 700; color: #60a5fa; }
+        .highlight { color: #fb7185; font-size: 0.95rem; }
+
+        .legend-box { margin-top: 6px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.05); padding: 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+        .legend-item { display: flex; align-items: center; margin-bottom: 2px; color: #cbd5e1; }
+        .legend-color { width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+        /* 하단 컨트롤 패널 */
+        .bottom-panel { display: flex; justify-content: center; pointer-events: auto; width: 100%; padding-bottom: env(safe-area-inset-bottom); }
+        .controls {
+            background: rgba(15, 23, 42, 0.85);
+            padding: 12px 20px;
+            border-radius: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            width: fit-content;
+            max-width: 95vw;
+        }
+        .control-group { display: flex; flex-direction: column; align-items: center; width: 240px; }
+        .control-group label { margin-bottom: 8px; font-weight: 700; display: flex; justify-content: space-between; width: 100%; font-size: 0.85rem; color: #fbbf24; }
+        
+        input[type=range] { 
+            width: 100%; cursor: pointer; accent-color: #fbbf24;
+            height: 6px; background: #334155; border-radius: 3px; outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px; height: 18px; background: #fbbf24; border-radius: 50%;
+        }
+
+        /* --- 모바일 최적화 (가로 모드 및 작은 화면) --- */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #ui-container { flex-direction: row; align-items: stretch; padding: 5px; }
+            .top-panel { width: 180px; align-items: center; }
+            .dashboard { width: 100%; padding: 8px; margin: 0; }
+            .dashboard h2 { font-size: 0.85rem; margin-bottom: 5px; }
+            .data-row { font-size: 0.7rem; }
+            .legend-box { display: none; } /* 공간 확보를 위해 가로모드 범례 숨김 */
+
+            .bottom-panel { width: auto; flex: 1; align-items: flex-end; justify-content: flex-end; padding-bottom: 5px; }
+            .controls { flex-direction: column; padding: 10px; gap: 8px; width: 200px; }
+            .control-group { width: 100%; }
+            .control-group label { font-size: 0.75rem; margin-bottom: 4px; }
+        }
+
+        @media (max-width: 650px) and (orientation: portrait) {
+            .dashboard { width: 190px; }
+            .control-group { width: 100%; }
+            .controls { width: 90%; gap: 10px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-container">
+        <div class="top-panel">
+            <div class="dashboard">
+                <h2>☀️ 태양의 일주 운동</h2>
+                
+                <div class="data-section">
+                    <div class="data-row"><span class="data-label">관찰 월</span><span id="date-val" class="data-value">6월 (하지)</span></div>
+                    <div class="data-row"><span class="data-label">현재 시각</span><span id="time-val" class="data-value highlight">12:30</span></div>
+                </div>
+
+                <div class="data-section">
+                    <div class="data-row"><span class="data-label">🌅 일출</span><span id="sunrise-val" class="data-value">05:11</span></div>
+                    <div class="data-row"><span class="data-label">🌇 일몰</span><span id="sunset-val" class="data-value">19:57</span></div>
+                    <div class="data-row"><span class="data-label">낮 길이</span><span id="daylen-val" class="data-value">14:46</span></div>
+                </div>
+
+                <div class="data-section">
+                    <div class="data-row"><span class="data-label">태양 고도</span><span id="alt-val" class="data-value">76.0°</span></div>
+                    <div class="data-row"><span class="data-label">방위각</span><span id="az-val" class="data-value">남(180°)</span></div>
+                </div>
+                
+                <div class="legend-box">
+                    <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div>하지(6월)</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#22c55e"></div>춘추분(3,9월)</div>
+                    <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div>동지(12월)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-panel">
+            <div class="controls">
+                <div class="control-group">
+                    <label>📅 월(계절) <span id="month-display">6월</span></label>
+                    <input type="range" id="monthSlider" min="1" max="12" step="1" value="6">
+                </div>
+                <div class="control-group">
+                    <label>⏰ 시각 <span id="time-display">12:30</span></label>
+                    <input type="range" id="timeSlider" min="0" max="24" step="0.1" value="12.5">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x00020a);
+
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 10000);
+            camera.position.set(-550, 180, 0); 
+            camera.lookAt(0, 30, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio); 
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // 1. 우주 배경 (5000개 별 원본 로직 유지)
+            function initStars() {
+                const starGeometry = new THREE.BufferGeometry();
+                const starCount = 5000;
+                const positions = new Float32Array(starCount * 3);
+                const colors = new Float32Array(starCount * 3);
+
+                for (let i = 0; i < starCount; i++) {
+                    const r = 2000 + Math.random() * 2000;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = r * Math.cos(phi);
+                    const brightness = 0.5 + Math.random() * 0.5;
+                    colors[i * 3] = brightness;
+                    colors[i * 3 + 1] = brightness;
+                    colors[i * 3 + 2] = brightness;
+                }
+                starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                const starMaterial = new THREE.PointsMaterial({ size: 2, vertexColors: true, transparent: true });
+                const starField = new THREE.Points(starGeometry, starMaterial);
+                scene.add(starField);
+            }
+            initStars();
+
+            // 2. 조명
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1.6);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.set(2048, 2048);
+            scene.add(sunLight);
+
+            // 3. 환경
+            const groundRadius = 260;
+            const ground = new THREE.Mesh(
+                new THREE.CylinderGeometry(groundRadius, groundRadius, 10, 64),
+                new THREE.MeshStandardMaterial({ color: 0x1a3311, roughness: 1.0 })
+            );
+            ground.position.y = -5;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            const domeRadius = 250;
+            const domeGeo = new THREE.SphereGeometry(domeRadius, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+            const domeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.1, side: THREE.BackSide, depthWrite: false });
+            const dome = new THREE.Mesh(domeGeo, domeMat);
+            scene.add(dome);
+
+            function createLabel(text, x, z, color, customFontSize = 64, customScale = {w: 60, h: 30}) {
+                const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 128;
+                const ctx = canvas.getContext('2d');
+                ctx.font = `Bold ${customFontSize}px sans-serif`; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.strokeStyle = 'white'; ctx.lineWidth = 4; ctx.strokeText(text, 128, 64); ctx.fillText(text, 128, 64);
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) }));
+                sprite.position.set(x, 30, z); sprite.scale.set(customScale.w, customScale.h, 1); scene.add(sprite);
+            }
+            createLabel("남(S)", 300, 0, "#ef4444"); 
+            createLabel("북(N)", -300, 0, "#64748b"); 
+            createLabel("동(E)", 0, -300, "#64748b", 80, {w: 80, h: 40}); // Enlarged East (E)
+            createLabel("서(W)", 0, 300, "#64748b");
+
+            // 3-4. 건물과 사람 (6채의 집, 3명의 사람 원본 구성 유지)
+            function addTown() {
+                const townGroup = new THREE.Group();
+                const housePositions = [
+                    {x: 50, z: -50}, {x: 80, z: -20}, {x: -40, z: -80},
+                    {x: 100, z: 30}, {x: -120, z: 20}, {x: 0, z: 120}
+                ];
+                housePositions.forEach(pos => {
+                    const house = new THREE.Group(); house.position.set(pos.x, 0, pos.z);
+                    const wall = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 15), new THREE.MeshStandardMaterial({ color: 0xddcbaa }));
+                    wall.position.y = 6; wall.castShadow = true; wall.receiveShadow = true;
+                    house.add(wall);
+                    const roof = new THREE.Mesh(new THREE.ConeGeometry(13, 8, 4), new THREE.MeshStandardMaterial({ color: 0x8b4513 }));
+                    roof.position.y = 16; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+                    house.add(roof);
+                    townGroup.add(house);
+                });
+                const personPositions = [{x: 20, z: 20}, {x: -10, z: 40}, {x: 60, z: 10}];
+                personPositions.forEach(pos => {
+                    const person = new THREE.Group(); person.position.set(pos.x, 0, pos.z);
+                    const body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 6, 8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+                    body.position.y = 3; body.castShadow = true; person.add(body);
+                    const head = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+                    head.position.y = 7; head.castShadow = true; person.add(head);
+                    townGroup.add(person);
+                });
+                scene.add(townGroup);
+            }
+            addTown();
+
+            const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 32), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+            scene.add(sunMesh);
+            const sunGlow = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 32), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.4 }));
+            sunMesh.add(sunGlow);
+
+            const seasonData = {
+                1: { name: "1월", sr: "07:45", ss: "17:35", len: "9:50", dec: -21 },
+                2: { name: "2월", sr: "07:20", ss: "18:10", len: "10:50", dec: -13 },
+                3: { name: "3월 (춘분)", sr: "06:30", ss: "18:30", len: "12:00", dec: 0 },
+                4: { name: "4월", sr: "05:55", ss: "19:10", len: "13:15", dec: 11 },
+                5: { name: "5월", sr: "05:25", ss: "19:40", len: "14:15", dec: 20 },
+                6: { name: "6월 (하지)", sr: "05:11", ss: "19:57", len: "14:46", dec: 23.5 },
+                7: { name: "7월", sr: "05:25", ss: "19:50", len: "14:25", dec: 21 },
+                8: { name: "8월", sr: "05:55", ss: "19:15", len: "13:20", dec: 13 },
+                9: { name: "9월 (추분)", sr: "06:30", ss: "18:30", len: "12:00", dec: 0 },
+                10: { name: "10월", sr: "06:50", ss: "17:45", len: "10:55", dec: -10 },
+                11: { name: "11월", sr: "07:20", ss: "17:15", len: "9:55", dec: -19 },
+                12: { name: "12월 (동지)", sr: "07:40", ss: "17:20", len: "9:40", dec: -23.5 }
+            };
+
+            const mSlider = document.getElementById('monthSlider');
+            const tSlider = document.getElementById('timeSlider');
+            const ui = {
+                date: document.getElementById('date-val'), time: document.getElementById('time-val'),
+                sr: document.getElementById('sunrise-val'), ss: document.getElementById('sunset-val'),
+                len: document.getElementById('daylen-val'), alt: document.getElementById('alt-val'),
+                az: document.getElementById('az-val'), mD: document.getElementById('month-display'),
+                tD: document.getElementById('time-display')
+            };
+
+            function getSunCoords(hour, decDeg) {
+                const dec = THREE.MathUtils.degToRad(decDeg);
+                const lat = THREE.MathUtils.degToRad(37.56);
+                const H = THREE.MathUtils.degToRad((hour - 12) * 15);
+                const sinAlt = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H);
+                const altitude = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+                const vSouth = Math.sin(lat) * Math.cos(dec) * Math.cos(H) - Math.cos(lat) * Math.sin(dec);
+                const vWest = Math.cos(dec) * Math.sin(H);
+                return { x: vSouth * domeRadius, y: sinAlt * domeRadius, z: vWest * domeRadius, altitude };
+            }
+
+            function update() {
+                const m = parseInt(mSlider.value); const t = parseFloat(tSlider.value);
+                const data = seasonData[m]; const pos = getSunCoords(t, data.dec);
+                sunMesh.position.set(pos.x, pos.y, pos.z);
+                sunLight.position.set(pos.x * 2, pos.y * 2, pos.z * 2);
+                const altDeg = THREE.MathUtils.radToDeg(pos.altitude);
+                const h = Math.floor(t), min = Math.floor((t-h)*60);
+                const tStr = `${h.toString().padStart(2,'0')}:${min.toString().padStart(2,'0')}`;
+                ui.date.innerText = data.name; ui.mD.innerText = data.name;
+                ui.sr.innerText = data.sr; ui.ss.innerText = data.ss;
+                ui.len.innerText = data.len; ui.time.innerText = tStr; ui.tD.innerText = tStr;
+                ui.alt.innerText = altDeg > 0 ? altDeg.toFixed(1) + "°" : "해 짐 (밤)";
+                const azDeg = Math.atan2(pos.z, pos.x);
+                let normAz = (THREE.MathUtils.radToDeg(azDeg) + 360) % 360;
+                ui.az.innerText = (normAz < 45 || normAz >= 315) ? "남(S)" : (normAz < 135) ? "서(W)" : (normAz < 225) ? "북(N)" : "동(E)";
+                
+                if (altDeg > 5) { scene.background.setHex(0x1a2a4a); domeMat.opacity = 0.15; sunLight.intensity = 1.8; ambientLight.intensity = 0.8; }
+                else if (altDeg > -6) { scene.background.setHex(0x3d1b0a); domeMat.opacity = 0.1; sunLight.intensity = 0.6; ambientLight.intensity = 0.5; }
+                else { scene.background.setHex(0x00020a); domeMat.opacity = 0.02; sunLight.intensity = 0; ambientLight.intensity = 0.3; }
+            }
+
+            function drawPaths() {
+                [{d:23.5, c:0xff3333}, {d:0, c:0x33ff33}, {d:-23.5, c:0x3333ff}].forEach(cfg => {
+                    const pts = [];
+                    for(let i=0; i<=24; i+=0.1) {
+                        const p = getSunCoords(i, cfg.d); if(p.y > 0) pts.push(new THREE.Vector3(p.x, p.y, p.z));
+                    }
+                    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: cfg.c, transparent: true, opacity: 0.7 })));
+                });
+            }
+
+            let isDragging = false, prevM = {x:0, y:0}, theta = Math.PI/2.5, phi = 0, radius = 700;
+            const cvs = renderer.domElement;
+            const updateCam = () => { camera.position.set(radius * Math.sin(theta) * Math.sin(phi), radius * Math.cos(theta), radius * Math.sin(theta) * Math.cos(phi)); camera.lookAt(0, 30, 0); };
+            
+            cvs.addEventListener('mousedown', e => { isDragging = true; prevM = {x: e.clientX, y: e.clientY}; });
+            window.addEventListener('mousemove', e => {
+                if(!isDragging) return;
+                phi -= (e.clientX - prevM.x) * 0.005;
+                theta = Math.max(0.1, Math.min(Math.PI/2 - 0.1, theta - (e.clientY - prevM.y) * 0.005));
+                updateCam(); prevM = {x: e.clientX, y: e.clientY};
+            });
+            window.addEventListener('mouseup', () => isDragging = false);
+            cvs.addEventListener('touchstart', e => { if(e.touches.length===1) { isDragging = true; prevM = {x: e.touches[0].clientX, y: e.touches[0].clientY}; } }, {passive: false});
+            window.addEventListener('touchmove', e => {
+                if(!isDragging || e.touches.length!==1) return;
+                phi -= (e.touches[0].clientX - prevM.x) * 0.007;
+                theta = Math.max(0.1, Math.min(Math.PI/2 - 0.1, theta - (e.touches[0].clientY - prevM.y) * 0.007));
+                updateCam(); prevM = {x: e.touches[0].clientX, y: e.touches[0].clientY};
+            }, {passive: false});
+            window.addEventListener('touchend', () => isDragging = false);
+            cvs.addEventListener('wheel', e => { radius = Math.max(200, Math.min(1500, radius + e.deltaY * 0.5)); updateCam(); }, {passive: true});
+            window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+            mSlider.addEventListener('input', update);
+            tSlider.addEventListener('input', update);
+            updateCam(); drawPaths(); update();
+            function animate() { requestAnimationFrame(animate); renderer.render(scene, camera); }
+            animate();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>태양의 남중고도와 기온 탐험</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;900&swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</head>
+
+<body>
+    <div class="scale-wrapper" id="scaleWrapper">
+    <!-- Cover Page Section -->
+    <section class="cover-page" id="coverPage">
+        <div class="cover-background"></div>
+        <div class="cover-content">
+            <div class="cover-glass animate-in">
+                <div class="cover-badge animate-in-delayed">심화 탐구 과정</div>
+                <h1 class="cover-title animate-in-delayed">태양의 고도와<br><span class="highlight">기온 변화 탐험</span></h1>
+                <p class="cover-subtitle animate-in-more-delayed">
+                    계절에 따라 변화하는 태양의 높이를 관찰하고<br>우리 생활에 미치는 기온 변화의 원리를 파헤쳐 봅시다.
+                </p>
+                <div class="action-box animate-in-last">
+                    <div class="name-select-wrap">
+                        <label for="studentNameSelect">👤 내 이름을 선택해 주세요</label>
+                        <select id="studentNameSelect" class="cover-select" disabled>
+                            <option value="">목록을 불러오는 중...</option>
+                        </select>
+                        <div class="name-status" id="nameStatus"></div>
+                    </div>
+                    <button class="start-btn" id="startBtn" onclick="startApp()" disabled>탐험 시작하기 🚀</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Main UI -->
+    <div class="app-container" style="display: none; opacity: 0;">
+        <header>
+            <div class="header-main">
+                <div class="header-left">
+                    <span class="step-indicator">STEP <span id="currentStep">1</span> / 7</span>
+                    <h1>태양의 고도와 기온 변화 탐험 📔</h1>
+                </div>
+                <div class="header-right">
+                    <span class="student-badge" id="studentBadge">👤 <span id="studentNameLabel">학생</span></span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 16.6%;"></div>
+            </div>
+        </header>
+
+        <main class="slides-container" id="slidesContainer">
+            <section class="slide" id="slide1">
+                <div class="slide-content glass-panel" style="font-size: 1.6rem; padding-bottom: 25px;">
+                    <h2 style="font-size: 3rem; font-weight: 800; color: #1e293b; margin-bottom: 35px;">알고 있는 내용을 정리해
+                        봅시다. (1/2)</h2>
+
+                    <div class="schematic-box">
+                        <div class="schematic-header">
+                            <span class="schematic-tag blue" style="font-size: 1rem; padding: 6px 16px;">모형 실험</span>
+                            <span style="font-size:1.05rem; color:#64748b;">(전등을 비치는 각도와 바닥에 모이는 에너지)</span>
+                        </div>
+
+                        <div class="flow-row">
+                            <div class="flow-item"><span class="flow-label">전등과 바닥이 이루는 각도</span><span
+                                    class="flow-value">수직에 가까울수록</span></div>
+                            <div class="flow-arrow">➔</div>
+                            <div class="flow-item"><span class="flow-label">단위 면적당 모이는 에너지 양</span><span
+                                    class="flow-value up">많아집니다.</span></div>
+                        </div>
+
+                        <div class="flow-row">
+                            <div class="flow-item"><span class="flow-label">전등과 바닥이 이루는 각도</span><span
+                                    class="flow-value">수평에 가까울수록</span></div>
+                            <div class="flow-arrow">➔</div>
+                            <div class="flow-item"><span class="flow-label">단위 면적당 모이는 에너지 양</span><span
+                                    class="flow-value down">적어집니다.</span></div>
+                        </div>
+                    </div>
+
+                    <div class="nav-controls" style="justify-content: flex-end; margin-top: -10px;">
+                        <button class="nav-btn next" onclick="goToStep(2)"
+                            style="font-size: 1rem; padding: 12px 25px;">자연 현상에서 보기 ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide" id="slide2">
+                <div class="slide-content glass-panel" style="font-size: 1.6rem; padding-bottom: 25px;">
+                    <h2 style="font-size: 3rem; font-weight: 800; color: #1e293b; margin-bottom: 35px;">알고 있는 내용을 정리해
+                        봅시다. (2/2)</h2>
+
+                    <div class="schematic-box">
+                        <div class="schematic-header">
+                            <span class="schematic-tag orange" style="font-size: 1rem; padding: 6px 16px;">자연 현상</span>
+                            <span style="font-size:1.05rem; color:#64748b;">(태양의 남중고도와 지표면이 받는 에너지 양).</span>
+                        </div>
+
+                        <div class="flow-row"
+                            style="flex-direction: column; gap: 12px; align-items: stretch; background: #fff5f5; border: 1px solid #fed7d7; padding: 20px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
+                                <div class="flow-item"><span class="flow-label" style="font-size: 1.1rem;">태양의
+                                        남중고도</span><span class="flow-value" style="font-size: 1.4rem;">수직에 가까울수록</span>
+                                </div>
+                                <div class="flow-arrow">➔</div>
+                                <div class="flow-item">
+                                    <span class="flow-label" style="font-size: 1.1rem;">에너지 양이</span>
+                                    <select id="s2EnergyUp" class="custom-select"
+                                        style="font-size: 1.2rem; border-color: #fca5a5; color: #ef4444; padding: 5px 10px;">
+                                        <option value="">(선택)</option>
+                                        <option value="up">많아집니다.</option>
+                                        <option value="down">적어집니다.</option>
+                                    </select>
+                                </div>
+                                <div class="flow-arrow">➔</div>
+                                <div class="flow-item">
+                                    <span class="flow-label" style="font-size: 1.1rem;">기온이</span>
+                                    <select id="s2TempUp" class="custom-select"
+                                        style="font-size: 1.2rem; border-color: #fca5a5; color: #ef4444; padding: 5px 10px;">
+                                        <option value="">(선택)</option>
+                                        <option value="high">높아집니다.</option>
+                                        <option value="low">낮아집니다.</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flow-row"
+                            style="flex-direction: column; gap: 12px; align-items: stretch; background: #f0f9ff; border: 1px solid #e0f2fe; padding: 20px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px;">
+                                <div class="flow-item"><span class="flow-label" style="font-size: 1.1rem;">태양의
+                                        남중고도</span><span class="flow-value" style="font-size: 1.4rem;">수평에 가까울수록</span>
+                                </div>
+                                <div class="flow-arrow">➔</div>
+                                <div class="flow-item">
+                                    <span class="flow-label" style="font-size: 1.1rem;">에너지 양이</span>
+                                    <select id="s2EnergyDown" class="custom-select"
+                                        style="font-size: 1.2rem; border-color: #93c5fd; color: #3b82f6; padding: 5px 10px;">
+                                        <option value="">(선택)</option>
+                                        <option value="up">많아집니다.</option>
+                                        <option value="down">적어집니다.</option>
+                                    </select>
+                                </div>
+                                <div class="flow-arrow">➔</div>
+                                <div class="flow-item">
+                                    <span class="flow-label" style="font-size: 1.1rem;">기온이</span>
+                                    <select id="s2TempDown" class="custom-select"
+                                        style="font-size: 1.2rem; border-color: #93c5fd; color: #3b82f6; padding: 5px 10px;">
+                                        <option value="">(선택)</option>
+                                        <option value="high">높아집니다.</option>
+                                        <option value="low">낮아집니다.</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-controls" style="justify-content: space-between; margin-top: -10px;">
+                        <button class="nav-btn prev" onclick="goToStep(1)"
+                            style="font-size: 1rem; padding: 12px 25px;">⬅️ 모형 실험 보기</button>
+                        <button class="nav-btn next" onclick="validateStep2()"
+                            style="font-size: 1rem; padding: 12px 25px;">조사 시작하기 ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide" id="slide3">
+                <div class="slide-content glass-panel seasonal-slide-content">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 5px;">
+                        <div class="welcome-badge summer seasonal-badge">관찰 1. 여름 (하지)</div>
+                        <a href="simulator.html" target="_blank" class="float-simulator-btn compact-sim-btn"
+                            style="position: static; font-size: 1.6rem; padding: 25px 45px; background: #ffcc00; color: #000; border: 8px solid #000; font-weight: 900; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.4);">☀️
+                            시뮬레이터 열기</a>
+                    </div>
+                    <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 5px;">
+                        <h2 class="seasonal-title">여름철 태양의 남중고도와 기온</h2>
+                        <span style="color: #ef4444; font-size: 1.4rem; font-weight: 400; opacity: 0.8;">🔭 시뮬레이터를 열어
+                            확인해 보세요.</span>
+                    </div>
+
+                    <div class="observation-split">
+                        <!-- Left: Investigation -->
+                        <div class="obs-left">
+                            <div class="observation-form compact">
+                                <div class="form-item compact">
+                                    <label>여름철 태양의 남중고도는 어떠한가요?</label>
+                                    <div class="option-grid" data-key="summer-alt"
+                                        style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button class="option-btn compact" value="highest">일 년 중 가장 높다.</button>
+                                        <button class="option-btn compact" value="lowest">일 년 중 가장 낮다.</button>
+                                    </div>
+                                </div>
+                                <div class="form-item compact">
+                                    <label>낮의 길이는 어떤가요?</label>
+                                    <div class="option-grid" data-key="summer-day"
+                                        style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button class="option-btn compact" value="longest">일 년 중 가장 길다.</button>
+                                        <button class="option-btn compact" value="shortest">일 년 중 가장 짧다.</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Schematic Result -->
+                        <div class="obs-right">
+                            <div class="schematic-box" style="margin: 0; padding: 15px;">
+                                <p style="font-weight: 800; font-size: 1.3rem; margin-bottom: 12px; color: #1e293b;">🔍
+                                    관찰 내용 분석</p>
+                                <div class="flow-row"
+                                    style="background: #fff5f5; border: 1px solid #fed7d7; gap: 8px; flex-direction: column; align-items: stretch; padding: 12px;">
+                                    <div
+                                        style="display: flex; align-items: center; gap: 10px; justify-content: center; white-space: nowrap;">
+                                        <span class="flow-label"
+                                            style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">여름의 기온은
+                                            가장</span>
+                                        <div class="option-grid" data-key="summer-temp-result"
+                                            style="grid-template-columns: 1fr 1fr; gap: 6px; width: 140px;">
+                                            <button class="option-btn compact" value="high"
+                                                style="padding: 10px 18px; font-weight: 900; font-size: 1.5rem;">높다.</button>
+                                            <button class="option-btn compact" value="low"
+                                                style="padding: 10px 18px; font-weight: 900; font-size: 1.5rem;">낮다.</button>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 3px dashed rgba(239, 68, 68, 0.4); white-space: nowrap;">
+                                        <span class="glowing-bulb" style="font-size: 2.5rem;">💡</span>
+                                        <span style="font-size: 1.55rem; color: #ef4444; font-weight: 900;">태양의 에너지가 가장
+                                            많이 도달한다.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-controls" style="margin-top: 10px;">
+                        <button class="nav-btn prev" onclick="goToStep(2)"
+                            style="padding: 12px 25px; font-size: 1.15rem;">⬅️ 이전</button>
+                        <button class="nav-btn next" onclick="validateStep3()"
+                            style="padding: 12px 25px; font-size: 1.15rem;">다음으로 ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="slide" id="slide4">
+                <div class="slide-content glass-panel seasonal-slide-content">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 5px;">
+                        <div class="welcome-badge winter seasonal-badge">관찰 2. 겨울 (동지)</div>
+                        <a href="simulator.html" target="_blank" class="float-simulator-btn compact-sim-btn"
+                            style="position: static; font-size: 1.6rem; padding: 25px 45px; background: #ffcc00; color: #000; border: 8px solid #000; font-weight: 900; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.4);">☀️
+                            시뮬레이터 열기</a>
+                    </div>
+                    <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: 5px;">
+                        <h2 class="seasonal-title">겨울철 태양의 남중고도와 기온</h2>
+                        <span style="color: #3b82f6; font-size: 1.4rem; font-weight: 400;">🔭 시뮬레이터를 열어 확인해 보세요.</span>
+                    </div>
+
+                    <div class="observation-split">
+                        <!-- Left: Investigation -->
+                        <div class="obs-left">
+                            <div class="observation-form compact">
+                                <div class="form-item compact">
+                                    <label>겨울철 태양의 남중고도는 어떠한가요?</label>
+                                    <div class="option-grid" data-key="winter-alt"
+                                        style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button class="option-btn compact" value="highest">일 년 중 가장 높다.</button>
+                                        <button class="option-btn compact" value="lowest">일 년 중 가장 낮다.</button>
+                                    </div>
+                                </div>
+                                <div class="form-item compact">
+                                    <label>낮의 길이는 어떤가요?</label>
+                                    <div class="option-grid" data-key="winter-day"
+                                        style="grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button class="option-btn compact" value="longest">일 년 중 가장 길다.</button>
+                                        <button class="option-btn compact" value="shortest">일 년 중 가장 짧다.</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Schematic Result -->
+                        <div class="obs-right">
+                            <div class="schematic-box" style="margin: 0; padding: 15px;">
+                                <p style="font-weight: 800; font-size: 1.3rem; margin-bottom: 12px; color: #1e293b;">🔍
+                                    관찰 내용 분석</p>
+                                <div class="flow-row"
+                                    style="background: #f0f9ff; border: 1px solid #e0f2fe; gap: 8px; flex-direction: column; align-items: stretch; padding: 12px;">
+                                    <div
+                                        style="display: flex; align-items: center; gap: 10px; justify-content: center; white-space: nowrap;">
+                                        <span class="flow-label"
+                                            style="font-size: 1.5rem; font-weight: 900; color: #1e293b;">겨울의 기온은
+                                            가장</span>
+                                        <div class="option-grid" data-key="winter-temp-result"
+                                            style="grid-template-columns: 1fr 1fr; gap: 6px; width: 140px;">
+                                            <button class="option-btn compact" value="high"
+                                                style="padding: 10px 18px; font-weight: 900; font-size: 1.5rem;">높다.</button>
+                                            <button class="option-btn compact" value="low"
+                                                style="padding: 10px 18px; font-weight: 900; font-size: 1.5rem;">낮다.</button>
+                                        </div>
+                                    </div>
+                                    <div
+                                        style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; padding-top: 15px; border-top: 3px dashed rgba(59, 130, 246, 0.4); white-space: nowrap;">
+                                        <span class="glowing-bulb" style="font-size: 2.5rem;">💡</span>
+                                        <span style="font-size: 1.55rem; color: #3b82f6; font-weight: 900;">태양의 에너지가 가장
+                                            적게 도달한다.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-controls" style="margin-top: 10px;">
+                        <button class="nav-btn prev" onclick="goToStep(3)"
+                            style="padding: 12px 25px; font-size: 1.15rem;">⬅️ 이전</button>
+                        <button class="nav-btn next" onclick="validateStep4()"
+                            style="padding: 12px 25px; font-size: 1.15rem;">다음으로 ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 5: Reasoning -->
+            <section class="slide" id="slide5">
+                <div class="slide-content glass-panel seasonal-slide-content">
+                    <div class="welcome-badge logic seasonal-badge">원리 분석 1/2</div>
+                    <h2 class="seasonal-title">태양의 고도와 기온의 관계</h2>
+                    <p class="description"
+                        style="text-align: left; font-size: 1.6rem; color: #475569; font-weight: 600;">관찰한 내용을 바탕으로 태양의
+                        고도와 기온의 관계를 정리해 봅시다.</p>
+
+                    <div class="conclusion-box"
+                        style="margin-top: 20px; padding: 35px; line-height: 2.0; background: rgba(255, 255, 255, 0.4); border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.6);">
+                        <!-- Case 1: Alt Up -->
+                        <div
+                            style="margin-bottom: 30px; border-bottom: 2px dashed rgba(239, 68, 68, 0.15); padding-bottom: 25px; text-align: left;">
+                            <div style="font-size: 1.8rem; margin-bottom: 12px;">
+                                <strong style="color: #1e293b; font-weight: 900;">☀️ 태양의 남중고도가</strong>
+                                <strong style="color: #ef4444; font-weight: 900;">높아지면</strong>
+                            </div>
+                            <div
+                                style="font-size: 1.6rem; padding-left: 15px; border-left: 5px solid #fecaca; display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; row-gap: 12px;">
+                                <span style="color: #475569;">지표면에 도달하는</span> <strong
+                                    style="color: #1e293b; font-weight: 900;">에너지가</strong>
+                                <select class="custom-select" id="energyChangeUp"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #fecaca; color: #ef4444; font-weight: 900; border-radius: 12px; background: #fff5f5;">
+                                    <option value="">(선택)</option>
+                                    <option value="up">많아져서</option>
+                                    <option value="down">적어져서</option>
+                                </select>
+                                <span style="margin: 0 3px; font-weight: 800; color: #94a3b8;">,</span>
+                                <strong style="color: #1e293b; font-weight: 900; margin-left: 10px;">기온이</strong>
+                                <select class="custom-select" id="tempChangeUp"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #fecaca; color: #ef4444; font-weight: 900; border-radius: 12px; background: #fff5f5;">
+                                    <option value="">(선택)</option>
+                                    <option value="high">높아집니다.</option>
+                                    <option value="low">낮아집니다.</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Case 2: Alt Down -->
+                        <div style="text-align: left;">
+                            <div style="font-size: 1.8rem; margin-bottom: 12px;">
+                                <strong style="color: #1e293b; font-weight: 900;">❄️ 태양의 남중고도가</strong>
+                                <strong style="color: #3b82f6; font-weight: 900;">낮아지면</strong>
+                            </div>
+                            <div
+                                style="font-size: 1.6rem; padding-left: 15px; border-left: 5px solid #bfdbfe; display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; row-gap: 12px;">
+                                <span style="color: #475569;">지표면에 도달하는</span> <strong
+                                    style="color: #1e293b; font-weight: 900;">에너지가</strong>
+                                <select class="custom-select" id="energyChangeDown"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #bfdbfe; color: #3b82f6; font-weight: 900; border-radius: 12px; background: #f0f9ff;">
+                                    <option value="">(선택)</option>
+                                    <option value="up">많아져서</option>
+                                    <option value="down">적어져서</option>
+                                </select>
+                                <span style="margin: 0 3px; font-weight: 800; color: #94a3b8;">,</span>
+                                <strong style="color: #1e293b; font-weight: 900; margin-left: 10px;">기온이</strong>
+                                <select class="custom-select" id="tempChangeDown"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #bfdbfe; color: #3b82f6; font-weight: 900; border-radius: 12px; background: #f0f9ff;">
+                                    <option value="">(선택)</option>
+                                    <option value="high">높아집니다.</option>
+                                    <option value="low">낮아집니다.</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nav-controls" style="margin-top: 30px;">
+                        <button class="nav-btn prev" onclick="goToStep(4)"
+                            style="padding: 15px 30px; font-size: 1.2rem;">⬅️ 이전</button>
+                        <button class="nav-btn next" onclick="validateStep5()"
+                            style="padding: 15px 30px; font-size: 1.2rem; background: #4f46e5;">다음으로 ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: Day Length vs Temperature -->
+            <section class="slide" id="slide6">
+                <div class="slide-content glass-panel seasonal-slide-content">
+                    <div class="welcome-badge logic seasonal-badge">원리 분석 2/2</div>
+                    <h2 class="seasonal-title">낮의 길이와 기온의 관계</h2>
+                    <p class="description"
+                        style="text-align: left; font-size: 1.6rem; color: #475569; font-weight: 600;">관찰한 내용을 바탕으로 낮의
+                        길이와 기온의 관계를 정리해 봅시다.</p>
+
+                    <div class="conclusion-box"
+                        style="margin-top: 20px; padding: 35px; line-height: 2.2; background: rgba(255, 255, 255, 0.4); border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.6);">
+                        <!-- Case 1: Day Length Up -->
+                        <div
+                            style="margin-bottom: 30px; border-bottom: 2px dashed rgba(239, 68, 68, 0.15); padding-bottom: 25px; text-align: left;">
+                            <div style="font-size: 1.8rem; margin-bottom: 12px;">
+                                <strong style="color: #1e293b; font-weight: 900;">☀️ 낮의 길이가</strong>
+                                <strong style="color: #ef4444; font-weight: 900;">길어지면</strong>
+                            </div>
+                            <div
+                                style="font-size: 1.6rem; padding-left: 15px; border-left: 5px solid #fecaca; display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; row-gap: 12px;">
+                                <span style="color: #475569;">지표면에 도달하는</span> <strong
+                                    style="color: #1e293b; font-weight: 900;">에너지가</strong>
+                                <select class="custom-select board-select" id="dayEnergyUp"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #fecaca; color: #ef4444; font-weight: 900; border-radius: 12px; background: #fff5f5;">
+                                    <option value="">(선택)</option>
+                                    <option value="up">많아져서</option>
+                                    <option value="down">적어져서</option>
+                                </select>
+                                <span style="margin: 0 3px; font-weight: 800; color: #94a3b8;">,</span>
+                                <strong style="color: #1e293b; font-weight: 900; margin-left: 10px;">기온이</strong>
+                                <select class="custom-select board-select" id="dayTempUp"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #fecaca; color: #ef4444; font-weight: 900; border-radius: 12px; background: #fff5f5;">
+                                    <option value="">(선택)</option>
+                                    <option value="high">높아집니다.</option>
+                                    <option value="low">낮아집니다.</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Case 2: Day Length Down -->
+                        <div style="text-align: left;">
+                            <div style="font-size: 1.8rem; margin-bottom: 12px;">
+                                <strong style="color: #1e293b; font-weight: 900;">❄️ 낮의 길이가</strong>
+                                <strong style="color: #3b82f6; font-weight: 900;">짧아지면</strong>
+                            </div>
+                            <div
+                                style="font-size: 1.6rem; padding-left: 15px; border-left: 5px solid #bfdbfe; display: flex; align-items: center; flex-wrap: wrap; column-gap: 5px; row-gap: 12px;">
+                                <span style="color: #475569;">지표면에 도달하는</span> <strong
+                                    style="color: #1e293b; font-weight: 900;">에너지가</strong>
+                                <select class="custom-select board-select" id="dayEnergyDown"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #bfdbfe; color: #3b82f6; font-weight: 900; border-radius: 12px; background: #f0f9ff;">
+                                    <option value="">(선택)</option>
+                                    <option value="up">많아져서</option>
+                                    <option value="down">적어져서</option>
+                                </select>
+                                <span style="margin: 0 3px; font-weight: 800; color: #94a3b8;">,</span>
+                                <strong style="color: #1e293b; font-weight: 900; margin-left: 10px;">기온이</strong>
+                                <select class="custom-select board-select" id="dayTempDown"
+                                    style="padding: 8px 16px; font-size: 1.4rem; border: 2px solid #bfdbfe; color: #3b82f6; font-weight: 900; border-radius: 12px; background: #f0f9ff;">
+                                    <option value="">(선택)</option>
+                                    <option value="high">높아집니다.</option>
+                                    <option value="low">낮아집니다.</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="nav-controls">
+                        <button class="nav-btn prev" onclick="goToStep(5)">⬅️ 이전</button>
+                        <button class="nav-btn next" onclick="validateStep6()" style="background: #4f46e5;">결과 확인하기
+                            ➡️</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 7: Final Summary -->
+            <section class="slide" id="slide7">
+                <div class="slide-content glass-panel final">
+                    <h2 style="margin-bottom: 25px; color: #1e293b; font-size: 2.8rem;">📊 탐구 결과 최종 정리</h2>
+
+                    <!-- Structured Summary Board -->
+                    <div id="captureArea" class="summary-board" style="padding: 20px 30px;">
+                        <div class="board-header" style="margin-bottom: 15px;">
+                            <h3 style="font-size: 2rem;">📜 태양의 고도와 기온 탐사 보고서</h3>
+                        </div>
+                        <div class="board-content" style="font-size: 1.8rem;">
+                            <div class="report-section"
+                                style="margin-bottom: 12px; padding: 15px 25px; border-left: 6px solid #fecaca; background: rgba(255, 245, 245, 0.4);">
+                                <p style="font-size: 1.5rem; line-height: 1.8;">
+                                    <strong style="color: #ef4444;">☀️ 여름 관찰:</strong> <strong
+                                        style="color: #1e293b;">태양의 남중고도는</strong> 일 년 중 가장
+                                    <select class="custom-select board-select" id="finalSummerAlt"
+                                        style="color: #ef4444; font-weight: 900; border-color: #fecaca; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="highest">높고</option>
+                                        <option value="lowest">낮고</option>
+                                    </select>
+                                    <span style="color: #94a3b8; font-weight: 900;">,</span>
+                                    <strong style="color: #1e293b;">낮의 길이는</strong> 가장
+                                    <select class="custom-select board-select" id="finalSummerDay"
+                                        style="color: #ef4444; font-weight: 900; border-color: #fecaca; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="longest">길어</option>
+                                        <option value="shortest">짧아</option>
+                                    </select>
+                                    <br>
+                                    <strong style="color: #1e293b;">기온이</strong> 가장
+                                    <select class="custom-select board-select" id="finalSummerTemp"
+                                        style="color: #ef4444; font-weight: 900; border-color: #fecaca; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="high">높습니다.</option>
+                                        <option value="low">낮습니다.</option>
+                                    </select>
+                                </p>
+                            </div>
+                            <div class="report-section"
+                                style="margin-bottom: 20px; padding: 15px 25px; border-left: 6px solid #bfdbfe; background: rgba(240, 249, 255, 0.4);">
+                                <p style="font-size: 1.5rem; line-height: 1.8;">
+                                    <strong style="color: #3b82f6;">❄️ 겨울 관찰:</strong> <strong
+                                        style="color: #1e293b;">태양의 남중고도는</strong> 일 년 중 가장
+                                    <select class="custom-select board-select" id="finalWinterAlt"
+                                        style="color: #3b82f6; font-weight: 900; border-color: #bfdbfe; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="highest">높고</option>
+                                        <option value="lowest">낮고</option>
+                                    </select>
+                                    <span style="color: #94a3b8; font-weight: 900;">,</span>
+                                    <strong style="color: #1e293b;">낮의 길이는</strong> 가장
+                                    <select class="custom-select board-select" id="finalWinterDay"
+                                        style="color: #3b82f6; font-weight: 900; border-color: #bfdbfe; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="longest">길어</option>
+                                        <option value="shortest">짧아</option>
+                                    </select>
+                                    <br>
+                                    <strong style="color: #1e293b;">기온이</strong> 가장
+                                    <select class="custom-select board-select" id="finalWinterTemp"
+                                        style="color: #3b82f6; font-weight: 900; border-color: #bfdbfe; padding: 8px 16px; font-size: 1.4rem;">
+                                        <option value="">(선택)</option>
+                                        <option value="high">높습니다.</option>
+                                        <option value="low">낮습니다.</option>
+                                    </select>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="board-footer" style="font-size: 1.2rem;">
+                            <p>위와 같이 태양의 남중고도에 따른 기온 변화를 탐구 완료함.</p>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons"
+                        style="display: flex; gap: 15px; margin-top: 30px; width: 100%; justify-content: center;">
+                        <button class="nav-btn prev" onclick="goToStep(6)"
+                            style="padding: 12px 30px; font-size: 1.1rem; background: #64748b; color: #ffffff;">⬅️
+                            이전</button>
+                        <button class="nav-btn" onclick="downloadResult()"
+                            style="background: #10b981; padding: 12px 30px; font-size: 1.1rem; border-radius: 12px; color: #ffffff;">📄
+                            탐사 보고서 저장</button>
+                        <button class="nav-btn" onclick="showFinalModal()"
+                            style="background: #4f46e5; padding: 12px 30px; font-size: 1.1rem; border-radius: 12px; color: #ffffff;">🥇
+                            학습 완료</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    </div><!-- /scale-wrapper -->
+
+    <!-- Final Celebration Modal -->
+    <div id="finalModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content glass-panel"
+            style="max-width: 620px; text-align: center; border: 4px solid #4f46e5; padding: 50px; border-radius: 30px;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">🎉</div>
+            <h2 style="color: #4f46e5; margin-bottom: 15px; font-size: 2.2rem; font-weight: 900;">학습을 완료하였습니다!</h2>
+            <p style="font-size: 1.25rem; color: #64748b; margin-bottom: 30px; line-height: 1.6;">
+                태양의 남중고도와 기온의 관계를<br>
+                충실히 탐구하고 마쳤습니다.<br>
+                정말 수고하셨습니다!
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: nowrap;">
+                <button class="nav-btn" onclick="location.reload()"
+                    style="padding: 15px 24px; background: #4f46e5; color: #ffffff !important; font-size: 1.1rem; border-radius: 12px; border: none; white-space: nowrap; flex-shrink: 0;">처음부터 다시 공부하기 🔄</button>
+                <button class="nav-btn" onclick="closeApp()"
+                    style="padding: 15px 24px; background: #64748b; color: #ffffff !important; font-size: 1.1rem; border-radius: 12px; border: none; white-space: nowrap; flex-shrink: 0;">종료 ✖️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Quiz Modal -->
+    <div id="quizModalOverlay" class="quiz-modal-overlay">
+        <div class="quiz-modal">
+            <div class="quiz-modal-emoji">💡</div>
+            <h3 id="quizTitle">조금 더 생각해 볼까요?</h3>
+            <div id="quizExplanation"></div>
+            <button class="quiz-submit-btn" onclick="closeQuizModal()">알았어요! 다시 풀어볼게요</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
